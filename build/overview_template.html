@@ -331,6 +331,20 @@ const STEPS = [
     </ul>
     <p class="small"><a href="index.html#second">Maps and full tables in the viewer →</a></p>`,
     after: () => {} },
+  { tab: "Twenty watersheds", view: { show: [...INPUTS, "nwilab", "rfg", "rfw"], gap: 26, rx: 60, rz: -34, hl: [] }, html: () => { const M = N.mw, A = M.lowo.A_terrain, B = M.lowo.B_all, F = M.fens, T = F.models.topo_hand, I = M.intensity; const sg = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2); const ip = I && (k => I.paired.find(x => x.base === k && x.metric === "ap")); return `
+    <p class="lead">The workflow was repeated in ${M.watersheds.fen} more watersheds (${M.watersheds.n} in all, ${Math.round(M.watersheds.km2).toLocaleString("en-US")} km²). Each watershed was then held out in turn and predicted by a model trained on the others.</p>
+    <div class="pair">
+      <figure><img src="data/img/mw_map.webp" alt="Map of Missouri with the twenty watersheds coloured by held-out average precision" loading="lazy"><figcaption>Each watershed coloured by its score when it was left out of training</figcaption></figure>
+      <figure><img src="data/img/mw_lowo.webp" alt="Average precision on held-out watersheds for each input set" loading="lazy"><figcaption>One dot per held-out watershed; top three rows use all ${A.topo.watersheds}, the rest the ${B.topo.watersheds} with NISAR</figcaption></figure>
+    </div>
+    <ul class="tight small">
+      <li>Height above stream helps in ${A.topo_hand.n_better_than_topo} watersheds (median AP ${fmt(A.topo.ap_median, 2)} → ${fmt(A.topo_hand.ap_median, 2)}). Sentinel-2 helps in ${B.topo_s2.n_better_than_topo} (${sg(B.topo_s2.ap_gain_vs_topo_median)}).</li>
+      <li>The radars do not carry over: added to terrain, NISAR gives ${sg(B.topo_nisar.ap_gain_vs_topo_median)} and Sentinel-1 ${sg(B.topo_s1.ap_gain_vs_topo_median)}; the map model scores ${fmt(B.all_gw_s2.ap_median, 2)} with them and ${fmt(B.gw_s2.ap_median, 2)} without.</li>
+      <li>A new watershed is harder than a new block: median AP ${fmt(B.all_gw_s2.ap_median, 2)} held out, against ${fmt(S.all_gw_s2.ap, 2)} inside Strother Creek.</li>
+      ${I ? `<li>LiDAR intensity (wet ground returns weaker laser pulses), built for ${I.n} watersheds: ${sg(ip("topo").gain_median)} AP added to terrain (up in ${ip("topo").n_better}/${ip("topo").n}), ${sg(ip("all_gw_s2").gain_median)} added to the map model (${ip("all_gw_s2").n_better}/${ip("all_gw_s2").n}). <a href="data/img/mw_int.webp">Chart</a></li>` : ""}
+      <li>Published fens: only ${F.in_nwi} of ${F.sites} fen sites from an earlier soil study lie inside NWI. The terrain model ranks the typical site at the ${Math.round(T.pct_all_median)}th percentile of its watershed, but the published coordinates are approximate (Barton Fen: ${Math.round(F.barton.outline_pct)}th percentile for its surveyed outline, ${Math.round(F.barton.point_pct)}th at the published point), so this test is inconclusive. Fen locations are not shown.</li>
+    </ul>`; },
+    after: () => {} },
   { tab: "Discussion", view: { show: [...INPUTS, "nwilab", "rfg", "rfw"], gap: 26, rx: 60, rz: -34, hl: [] }, html: () => `
     <div class="three">
       <div class="box"><h3>1 · Which inputs matter depends on the landscape</h3><p>In karst, height above stream carries most of the skill and both radars add a clear step. On the Missouri River floodplain HAND adds nothing and soils and Sentinel-2 matter more. TWI fails at 1 m in both.</p></div>
@@ -340,7 +354,7 @@ const STEPS = [
     <div>
       <h3 style="margin:0 0 6px;font-family:var(--display);font-size:16px">Limitations</h3>
       <ul class="tight small">
-        <li>Two watersheds; models do not transfer between them. Reference data = NWI, itself incomplete.</li>
+        <li>Twenty watersheds, most in the eastern Ozarks and chosen for their fens, so not a sample of Missouri. Reference data = NWI, itself incomplete.</li>
         <li>The best of 13 input sets was chosen after the fact; paired tests support the key gains.</li>
         <li>NISAR products are provisional (calibration still being refined); radar wet and dry dates are also summer and autumn.</li>
       </ul>
@@ -458,7 +472,7 @@ let idx = 0;
 function go(i, push = true) {
   idx = Math.max(0, Math.min(STEPS.length - 1, i)); cur = STEPS[idx];
   [...tabs.children].forEach((b, j) => { if (j === idx) { b.setAttribute("aria-current", "step"); b.scrollIntoView({ block: "nearest", inline: "nearest" }); } else b.removeAttribute("aria-current"); });
-  card.innerHTML = `<div class="num">Step ${idx + 1} of ${STEPS.length}</div><h2>${["What are we asking?", "Where", "What goes in", "How the model works", "How it is tested", "Results: what each data source adds", "Results: which learner", "Case study: Barton Fen", "A second watershed", "What it means and what comes next"][idx]}</h2>${cur.html()}
+  card.innerHTML = `<div class="num">Step ${idx + 1} of ${STEPS.length}</div><h2>${["What are we asking?", "Where", "What goes in", "How the model works", "How it is tested", "Results: what each data source adds", "Results: which learner", "Case study: Barton Fen", "A second watershed", "Twenty watersheds, each held out in turn", "What it means and what comes next"][idx]}</h2>${cur.html()}
     <div class="nav"><button type="button" id="prev" ${idx === 0 ? "disabled" : ""}>← ${idx > 0 ? STEPS[idx - 1].tab : "Back"}</button>
     <button type="button" class="primary" id="next" ${idx === STEPS.length - 1 ? "disabled" : ""}>${idx < STEPS.length - 1 ? STEPS[idx + 1].tab : "End"} →</button></div>`;
   card.querySelector("#prev").onclick = () => go(idx - 1); card.querySelector("#next").onclick = () => go(idx + 1);

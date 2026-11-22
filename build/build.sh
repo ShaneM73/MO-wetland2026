@@ -13,4 +13,6 @@ for s in prep prep2 prep3 prep4 prep4b prep5 geo_units prep7; do
 done
 "$PY" split.py "$out" data7.json
 "$PY" second_maps.py "$out"   # both-watershed comparison maps (data/img/cmp_*.webp)
+"$PY" ../../Wetland2026/paper/multi_watershed.py   # gathers the 20-watershed numbers (paper/multi_watershed.json)
+"$PY" multi_watersheds.py "$out"   # 20-watershed images (data/img/mw_*.webp)
 "$PY" overview_build.py "$out"

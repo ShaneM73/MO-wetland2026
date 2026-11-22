@@ -67,6 +67,7 @@ N = dict(
     th=dict(eco=core["th"]["eco"], s2=core["th"]["s2"], seep=core["th"]["seep"], fen_pct=core["th"]["fen_pct"]),
     geom=dict(w=W, h=H, huc=core["ws2d"]["huc"], site_c=core["ws2d"]["site_c"]),
     meta=core["meta"],
+    mw=json.load(open(P / "paper/multi_watershed.json")),   # 20 watersheds: LOWO, intensity, fen test (paper/multi_watershed.py)
 )
 t = Path("overview_template.html").read_text(encoding="utf-8")
 (out / "overview.html").write_text(t.replace("/*__DATA__*/null", json.dumps(N, separators=(",", ":")).replace("</", "<\\/")), encoding="utf-8")
